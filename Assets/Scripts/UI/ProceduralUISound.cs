@@ -117,6 +117,15 @@ public class ProceduralUISound : MonoBehaviour
         }
     }
 
+    public void PlayReward()
+    {
+        if (audioSource != null && countdownGoClip != null)
+        {
+            audioSource.pitch = 1.0f;
+            audioSource.PlayOneShot(countdownGoClip, 0.85f);
+        }
+    }
+
     public void PlayStartRace()
     {
         if (audioSource != null && startRaceClip != null)

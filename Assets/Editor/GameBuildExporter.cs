@@ -75,8 +75,8 @@ public class GameBuildExporter
         PlayerSettings.allowedAutorotateToPortrait = false;
         PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
 
-        // Minimum Android API: Android 7.0 (API 24)
-        PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
+        // Minimum Android API: Android 7.1 (API 25)
+        PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel25;
         PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto;
 
         // Target ARM64 architecture (Standard for all modern Android phones)

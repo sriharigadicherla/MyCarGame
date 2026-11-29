@@ -116,10 +116,11 @@ public class HighwayTrafficCar : MonoBehaviour
         currentSpeedMs = Mathf.Max(0f, currentSpeedMs);
         CurrentSpeedKmh = currentSpeedMs * 3.6f;
 
-        // 3. Lane Centering: smoothly align X to target lane position
+        // 3. Lane Centering: smoothly align X to target lane position (including road curves)
+        float roadCenter = (HighwayManager.Instance != null) ? HighwayManager.Instance.GetRoadCenterX(transform.position.z) : 0f;
         float curX = transform.position.x;
-        float xDiff = targetLaneX - curX;
-        float lateralCorrection = Mathf.Clamp(xDiff * lateralSmoothSpeed, -4.0f, 4.0f);
+        float xDiff = (targetLaneX + roadCenter) - curX;
+        float lateralCorrection = Mathf.Clamp(xDiff * (lateralSmoothSpeed + 2.5f), -6.0f, 6.0f);
 
         Vector3 targetVelocity = heading * currentSpeedMs;
         targetVelocity.x = lateralCorrection;
@@ -131,8 +132,11 @@ public class HighwayTrafficCar : MonoBehaviour
         rb.velocity = targetVelocity;
         #endif
 
-        // Ensure car faces strictly along its highway lane (0 deg for forward, 180 deg for oncoming)
-        transform.rotation = Quaternion.Euler(0f, isOncoming ? 180f : 0f, 0f);
+        // Align car body slightly along road curvature
+        float nextCenter = (HighwayManager.Instance != null) ? HighwayManager.Instance.GetRoadCenterX(transform.position.z + (isOncoming ? -3f : 3f)) : 0f;
+        float roadAngle = Mathf.Atan2(nextCenter - roadCenter, 3f) * Mathf.Rad2Deg;
+        float baseYaw = isOncoming ? 180f : 0f;
+        transform.rotation = Quaternion.Euler(0f, baseYaw + (isOncoming ? -roadAngle : roadAngle), 0f);
 
         // 4. Animate Visual Wheels
         AnimateWheels();

@@ -24,6 +24,7 @@ public class HighwayTrafficManager : MonoBehaviour
     public float[] laneSpeedsMax = new float[] { 75f, 95f, 90f, 75f };
 
     [Header("References")]
+    public HighwayManager highwayManager;
     public Transform playerCar;
     public Material[] carPaintMaterials;
     public Material taillightNormalMat;
@@ -106,11 +107,18 @@ public class HighwayTrafficManager : MonoBehaviour
         }
     }
 
+    public void RespawnTrafficForMap()
+    {
+        ClearOldCars();
+        SpawnInitialTrafficStream();
+    }
+
     public HighwayTrafficCar CreateHighwayTrafficCar(int id, int lane, float laneX, float zPos, float speed, bool oncoming = false)
     {
         GameObject carObj = new GameObject($"TrafficCar_{id + 1}");
         carObj.transform.SetParent(transform, false);
-        carObj.transform.position = new Vector3(laneX, 0.15f, zPos);
+        float roadCenter = (HighwayManager.Instance != null) ? HighwayManager.Instance.GetRoadCenterX(zPos) : 0f;
+        carObj.transform.position = new Vector3(laneX + roadCenter, 0.15f, zPos);
         carObj.transform.rotation = Quaternion.Euler(0f, oncoming ? 180f : 0f, 0f);
 
         // Rigidbody
@@ -229,8 +237,9 @@ public class HighwayTrafficManager : MonoBehaviour
             candidateZ += 25f;
         }
 
-        // Teleport car to new spot ahead
-        car.transform.position = new Vector3(laneX, 0.15f, candidateZ);
+        // Teleport car to new spot ahead (accounting for road curves)
+        float roadCenter = (HighwayManager.Instance != null) ? HighwayManager.Instance.GetRoadCenterX(candidateZ) : 0f;
+        car.transform.position = new Vector3(laneX + roadCenter, 0.15f, candidateZ);
         car.Setup(lane, laneX, targetSpeed, oncoming);
     }
 
